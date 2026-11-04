@@ -1,6 +1,12 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useState,
+} from "react";
 import api from "@/lib/api";
 
 // 1. Updated interface to match your exact backend response
@@ -9,8 +15,9 @@ export interface User {
   name: string;
   email: string;
   phone: string | null;
+  onboardingCompleted: boolean;
   status: string;
-  role: string;
+  role: string | null;
   photo: string | null;
   createdAt: string;
   updatedAt: string;
@@ -24,6 +31,11 @@ export type AuthContextType = {
   loading: boolean;
   login: (email: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
+  completeOnboarding: (data: {
+    role: "CITIZEN" | "COLLECTOR" | "RECYCLING_CENTER";
+    name?: string;
+    phone: string;
+  }) => Promise<User>;
 };
 
 const setCookie = (name: string, value: string, days = 7) => {
@@ -41,11 +53,14 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    hydrateAuthSession();
+  const cleanupAuth = useCallback(() => {
+    deleteCookie("access_token");
+    deleteCookie("refresh_token");
+    localStorage.removeItem("access_token");
+    setUser(null);
   }, []);
 
-  const fetchProfile = async () => {
+  const fetchProfile = useCallback(async (): Promise<User> => {
     try {
       const res = await api.get("/user");
       setUser(res.data);
@@ -55,18 +70,30 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       cleanupAuth();
       throw error;
     }
+  }, [cleanupAuth]);
+
+  const completeOnboarding = async (data: {
+    role: "CITIZEN" | "COLLECTOR" | "RECYCLING_CENTER";
+    name?: string;
+    phone: string;
+  }): Promise<User> => {
+    await api.patch("/user/onboarding", data);
+    return fetchProfile();
   };
-  const hydrateAuthSession = async () => {
-    setLoading(true);
+  const hydrateAuthSession = useCallback(async () => {
     try {
       // Attempt to fetch profile directly (supports both cookie-based sessions from OAuth and token headers)
       await fetchProfile();
     } catch (error) {
-      cleanupAuth();
+      console.error("Failed to restore the web authentication session:", error);
     } finally {
       setLoading(false);
     }
-  };
+  }, [fetchProfile]);
+
+  useEffect(() => {
+    void Promise.resolve().then(hydrateAuthSession);
+  }, [hydrateAuthSession]);
 
   const login = async (email: string, password: string) => {
     try {
@@ -90,19 +117,14 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     }
   };
 
-  const cleanupAuth = () => {
-    deleteCookie("access_token");
-    deleteCookie("refresh_token");
-    localStorage.removeItem("access_token");
-    setUser(null);
-  };
-
   const logout = async () => {
     cleanupAuth();
   };
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, logout }}>
+    <AuthContext.Provider
+      value={{ user, loading, login, logout, completeOnboarding }}
+    >
       {children}
     </AuthContext.Provider>
   );

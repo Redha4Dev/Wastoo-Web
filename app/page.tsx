@@ -12,9 +12,13 @@ export default function HomePage() {
   useEffect(() => {
     if (!loading) {
       if (user) {
+        if (!user.onboardingCompleted || !user.role) {
+          router.replace("/complete-profile");
+          return;
+        }
         // Formats routes cleanly into lowercase slugs (e.g., /admin or /citizen)
         // If your Next.js directory folders use literal uppercase names, change to: user.role
-        const targetRoute = user.role ? `/${user.role.toLowerCase()}` : "/citizen";
+        const targetRoute = `/${user.role.toLowerCase()}`;
         router.replace(targetRoute);
       } else {
         // Redirection target if user visits root while logged out
