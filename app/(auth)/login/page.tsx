@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
+import axios from "axios";
 import { Eye, EyeOff, Recycle } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -11,6 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useAuth } from "@/context/AuthProvider"; // Import the custom hook
+import { getRoleHomePath } from "@/lib/role-routes";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -29,16 +31,34 @@ export default function LoginPage() {
     setErrorMsg(null); // Clear any previous errors
 
     try {
-      // Hit the login function from AuthProvider which handles the API call and setting tokens
-      await login(email, password);
+      const authenticatedUser = await login(email, password);
 
-      // If successful, redirect to the dashboard
-      router.push("/admin");
-    } catch (error: any) {
+      const requestedPath = new URLSearchParams(window.location.search).get(
+        "next"
+      );
+      let destination =
+        authenticatedUser.onboardingCompleted && authenticatedUser.role
+          ? getRoleHomePath(authenticatedUser.role)
+          : "/complete-profile";
+
+      if (
+        requestedPath &&
+        authenticatedUser.onboardingCompleted &&
+        authenticatedUser.role
+      ) {
+        const parsedPath = new URL(requestedPath, window.location.origin);
+        if (parsedPath.origin === window.location.origin) {
+          destination = `${parsedPath.pathname}${parsedPath.search}${parsedPath.hash}`;
+        }
+      }
+
+      router.push(destination);
+    } catch (error: unknown) {
       // Handle incorrect passwords or non-existent users
-      const message =
-        error.response?.data?.message ||
-        "Invalid email or password. Please try again.";
+      const message = axios.isAxiosError<{ message?: string }>(error)
+        ? error.response?.data?.message ||
+          "Invalid email or password. Please try again."
+        : "Unable to sign in. Please try again.";
       setErrorMsg(message);
     } finally {
       setIsLoading(false);

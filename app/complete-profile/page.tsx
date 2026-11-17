@@ -3,6 +3,7 @@
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthProvider";
+import { getRoleHomePath } from "@/lib/role-routes";
 
 type PublicRole = "CITIZEN" | "COLLECTOR" | "RECYCLING_CENTER";
 
@@ -38,7 +39,7 @@ export default function CompleteProfilePage() {
     if (!nameTouched.current) setName(user?.name ?? "");
     if (!loading && !user) router.replace("/login");
     if (user?.onboardingCompleted && user.role) {
-      router.replace(`/${user.role.toLowerCase()}`);
+      router.replace(getRoleHomePath(user.role));
     }
   }, [loading, user, router]);
 

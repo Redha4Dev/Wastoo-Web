@@ -29,7 +29,7 @@ export interface User {
 export type AuthContextType = {
   user: User | null;
   loading: boolean;
-  login: (email: string, password: string) => Promise<void>;
+  login: (email: string, password: string) => Promise<User>;
   logout: () => Promise<void>;
   completeOnboarding: (data: {
     role: "CITIZEN" | "COLLECTOR" | "RECYCLING_CENTER";
@@ -95,7 +95,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     void Promise.resolve().then(hydrateAuthSession);
   }, [hydrateAuthSession]);
 
-  const login = async (email: string, password: string) => {
+  const login = async (email: string, password: string): Promise<User> => {
     try {
       const res = await api.post("/auth/login", { email, password });
 
@@ -108,9 +108,9 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         if (refreshToken) setCookie("refresh_token", refreshToken, 7);
         localStorage.setItem("access_token", accessToken);
 
-        // Fetch profile using the session cookie set by the backend
-        await fetchProfile();
       }
+
+      return await fetchProfile();
     } catch (error) {
       console.error("Login execution failed:", error);
       throw error;

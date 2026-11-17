@@ -4,6 +4,7 @@
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthProvider";
+import { getRoleHomePath } from "@/lib/role-routes";
 
 export default function HomePage() {
   const { user, loading } = useAuth();
@@ -16,10 +17,7 @@ export default function HomePage() {
           router.replace("/complete-profile");
           return;
         }
-        // Formats routes cleanly into lowercase slugs (e.g., /admin or /citizen)
-        // If your Next.js directory folders use literal uppercase names, change to: user.role
-        const targetRoute = `/${user.role.toLowerCase()}`;
-        router.replace(targetRoute);
+        router.replace(getRoleHomePath(user.role));
       } else {
         // Redirection target if user visits root while logged out
         router.replace("/login"); 
