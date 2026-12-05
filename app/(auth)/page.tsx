@@ -192,8 +192,8 @@ export default function LoginPage() {
         <footer className="absolute bottom-8 left-0 right-0 px-8 flex flex-col md:flex-row justify-center items-center space-y-2 md:space-y-0 md:space-x-6">
           <span className="text-xs text-muted-foreground">© 2026 Wasto Recycling Exchange</span>
           <div className="flex space-x-4">
-            <Link href="/privacy" className="text-xs text-muted-foreground hover:text-primary transition-colors">Privacy Policy</Link>
-            <Link href="/terms" className="text-xs text-muted-foreground hover:text-primary transition-colors">Terms of Service</Link>
+            <Link href="/privacy" className="text-xs text-muted-foreground hover:text-primary transition-colors">سياسة الخصوصية</Link>
+            <Link href="/terms" className="text-xs text-muted-foreground hover:text-primary transition-colors">شروط الاستخدام</Link>
           </div>
         </footer>
       </section>

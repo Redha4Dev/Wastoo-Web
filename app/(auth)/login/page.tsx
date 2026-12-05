@@ -260,13 +260,13 @@ export default function LoginPage() {
               href="/privacy"
               className="text-xs text-muted-foreground hover:text-primary transition-colors"
             >
-              Privacy Policy
+              سياسة الخصوصية
             </Link>
             <Link
               href="/terms"
               className="text-xs text-muted-foreground hover:text-primary transition-colors"
             >
-              Terms of Service
+              شروط الاستخدام
             </Link>
           </div>
         </footer>

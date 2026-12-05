@@ -319,9 +319,9 @@ export default function RegisterPage() {
                   href="/terms"
                   className="text-primary font-semibold hover:underline decoration-2 underline-offset-4"
                 >
-                  Terms of Service
+                  شروط الاستخدام
                 </Link>{" "}
-                and{" "}
+                و{" "}
                 <Link
                   href="/privacy"
                   className="text-primary font-semibold hover:underline decoration-2 underline-offset-4"
@@ -377,13 +377,13 @@ export default function RegisterPage() {
               href="/privacy"
               className="text-xs text-muted-foreground hover:text-primary transition-colors"
             >
-              Privacy Policy
+              سياسة الخصوصية
             </Link>
             <Link
               href="/terms"
               className="text-xs text-muted-foreground hover:text-primary transition-colors"
             >
-              Terms of Service
+              شروط الاستخدام
             </Link>
           </div>
         </footer>
